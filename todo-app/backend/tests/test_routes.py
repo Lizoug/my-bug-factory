@@ -224,6 +224,22 @@ class TestStatusOnUpdate:
         assert body["status"] == "in_progress"
         assert body["completed"] is False
 
+    @pytest.mark.parametrize("start", ["todo", "in_progress"])
+    def test_completed_true_sets_status_done(self, client, start):
+        todo = self._create(client, status=start)
+        body = self._put(client, todo, completed=True).get_json()
+        assert body["status"] == "done"
+        assert body["completed"] is True
+        items = client.get("/api/todos").get_json()
+        assert items[0]["status"] == "done"
+        assert items[0]["completed"] is True
+
+    def test_completed_false_on_done_sets_status_todo(self, client):
+        todo = self._create(client, status="done")
+        body = self._put(client, todo, completed=False).get_json()
+        assert body["status"] == "todo"
+        assert body["completed"] is False
+
     def test_title_only_update_keeps_done_state(self, client):
         todo = self._create(client, status="done")
         body = self._put(client, todo, title="Renamed").get_json()
